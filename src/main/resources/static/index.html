@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AlgoInsight</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+
+<div class="title">
+    <!-- <span class="logo-dot"></span> -->
+    AlgoInsight
+</div>
+
+<div class="controls">
+
+<button onclick="startDebug()">Start</button>
+<button onclick="stepDebug()">Step</button>
+<button onclick="continueDebug()">Continue</button>
+<button onclick="stopDebug()">Stop</button>
+<button onclick="resetDebugger()">Reset</button>
+
+</div>
+
+</header>
+
+<div class="container">
+
+    <!-- LEFT PANEL -->
+    <div class="editor-panel">
+
+<div class="editor-container">
+
+<div id="lineNumbers">1</div>
+
+<textarea id="editor"></textarea>
+
+</div>
+
+</div>
+
+    <!-- RIGHT PANEL -->
+    <div class="debugger-panel">
+
+        <h3>Visual Debugger</h3>
+<div class="memory-title">Memory State</div>
+<div id="variables"></div>
+
+        <div id="executionInfo">
+
+<p><strong>Line:</strong> <span id="lineNumber"></span></p>
+
+<p><strong>Code:</strong></p>
+
+<pre id="currentLine"></pre>
+
+</div>
+
+<div id="stdoutWrapper">
+    <div class="stdout-title">Program Output</div>
+    <div id="stdoutPanel"></div>
+</div>
+
+        <div id="aiNote"></div>
+
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
