@@ -11,18 +11,15 @@
 <header>
 
 <div class="title">
-    <!-- <span class="logo-dot"></span> -->
     AlgoInsight
 </div>
 
 <div class="controls">
-
 <button onclick="startDebug()">Start</button>
 <button onclick="stepDebug()">Step</button>
 <button onclick="continueDebug()">Continue</button>
 <button onclick="stopDebug()">Stop</button>
 <button onclick="resetDebugger()">Reset</button>
-
 </div>
 
 </header>
@@ -32,43 +29,43 @@
     <!-- LEFT PANEL -->
     <div class="editor-panel">
 
-<div class="editor-container">
+        <div class="editor-container">
 
-<div id="lineNumbers">1</div>
+            <!-- REMOVE textarea -->
+            <!-- ADD MONACO EDITOR -->
+            <div id="editor"></div>
 
-<textarea id="editor"></textarea>
+        </div>
 
-</div>
-
-</div>
+    </div>
 
     <!-- RIGHT PANEL -->
     <div class="debugger-panel">
 
         <h3>Visual Debugger</h3>
-<div class="memory-title">Memory State</div>
-<div id="variables"></div>
+
+        <div class="memory-title">Memory State</div>
+        <div id="variables"></div>
 
         <div id="executionInfo">
+            <p><strong>Line:</strong> <span id="lineNumber"></span></p>
+            <p><strong>Code:</strong></p>
+            <pre id="currentLine"></pre>
+        </div>
 
-<p><strong>Line:</strong> <span id="lineNumber"></span></p>
-
-<p><strong>Code:</strong></p>
-
-<pre id="currentLine"></pre>
-
-</div>
-
-<div id="stdoutWrapper">
-    <div class="stdout-title">Program Output</div>
-    <div id="stdoutPanel"></div>
-</div>
+        <div id="stdoutWrapper">
+            <div class="stdout-title">Program Output</div>
+            <div id="stdoutPanel"></div>
+        </div>
 
         <div id="aiNote"></div>
 
     </div>
 
 </div>
+
+<!-- 🔥 MONACO LOADER -->
+<script src="https://unpkg.com/monaco-editor@0.44.0/min/vs/loader.js"></script>
 
 <script src="script.js"></script>
 

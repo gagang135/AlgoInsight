@@ -2,12 +2,7 @@ package com.algoinsight.controller;
 
 import com.algoinsight.ai.GeminiService;
 import com.algoinsight.debug.DebugSession;
-import com.algoinsight.model.Dtos.CheckResult;
-import com.algoinsight.model.Dtos.CodeRequest;
-import com.algoinsight.model.Dtos.SessionRequest;
-import com.algoinsight.model.Dtos.StartSessionResponse;
-import com.algoinsight.model.Dtos.StepFrame;
-import com.algoinsight.model.Dtos.StepRequest;
+import com.algoinsight.model.Dtos.*;
 import com.algoinsight.service.CompilerService;
 import com.algoinsight.service.CompilerService.CompileResult;
 import com.algoinsight.service.DebugSessionManager;
@@ -38,15 +33,18 @@ public class DebuggerController {
         this.aiService = aiService;
     }
 
+    /* ================= HEALTH ================= */
+
     @GetMapping("/health")
     public Object health() {
         return Map.of(
                 "status", "ok",
-                "ai", "enabled (Ollama phi3:mini)"
+                "ai", "enabled (phi3:mini)"
         );
     }
 
-    /** Check compilation + AI explanation */
+    /* ================= CHECK ================= */
+
     @PostMapping("/check")
     public CheckResult check(@Valid @RequestBody CodeRequest req) throws Exception {
 
@@ -61,7 +59,8 @@ public class DebuggerController {
         );
     }
 
-    /** Compile + start debug session */
+    /* ================= DEBUG START ================= */
+
     @PostMapping("/debug/start")
     public ResponseEntity<?> start(@Valid @RequestBody CodeRequest req) throws Exception {
 
@@ -99,7 +98,8 @@ public class DebuggerController {
         );
     }
 
-    /** Step debugger */
+    /* ================= STEP ================= */
+
     @PostMapping("/debug/step")
     public StepFrame step(@Valid @RequestBody StepRequest req) throws Exception {
 
@@ -125,6 +125,8 @@ public class DebuggerController {
         return attachAiExplanation(frame);
     }
 
+    /* ================= STOP ================= */
+
     @PostMapping("/debug/stop")
     public Object stop(@Valid @RequestBody SessionRequest req) {
 
@@ -133,10 +135,34 @@ public class DebuggerController {
         return Map.of("stopped", true);
     }
 
+    /* ================= HISTORY ================= */
+
     @GetMapping("/debug/{sessionId}/history")
     public List<StepFrame> history(@PathVariable String sessionId) {
         return sessions.get(sessionId).getHistory();
     }
+
+    /* ================= AI ENDPOINTS ================= */
+
+    // 🔹 Monaco suggestion
+    @PostMapping("/ai/suggest")
+    public Map<String, String> suggest(@RequestBody CodeRequest req) {
+        return Map.of("suggestion", aiService.suggestNextLine(req.code()));
+    }
+
+    // 🔹 Fix code
+    @PostMapping("/ai/fix")
+    public Map<String, String> fix(@RequestBody CodeRequest req) {
+        return Map.of("result", aiService.suggestFix(req.code()));
+    }
+
+    // 🔹 Complexity
+    @PostMapping("/ai/complexity")
+    public Map<String, String> complexity(@RequestBody CodeRequest req) {
+        return Map.of("result", aiService.analyzeComplexity(req.code()));
+    }
+
+    /* ================= AI STEP EXPLANATION ================= */
 
     private StepFrame attachAiExplanation(StepFrame frame) {
 
@@ -144,7 +170,10 @@ public class DebuggerController {
             return frame;
         }
 
-        String explanation = aiService.analyzeCode(frame.sourceLine());
+        String explanation = aiService.explainStep(
+                frame.sourceLine(),
+                frame.variables()
+        );
 
         if (explanation == null || explanation.isBlank()) {
             return frame;

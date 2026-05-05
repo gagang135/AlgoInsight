@@ -30,19 +30,11 @@ public class GeminiService {
                 .build();
     }
 
-    public String analyzeCode(String code) {
+    /* ================= CORE AI CALL ================= */
+
+    private String callAI(String prompt) {
 
         try {
-
-            if (code == null || code.isBlank()) {
-                return "No code provided.";
-            }
-
-            String prompt = """
-                    Explain what the following Java code does in one sentence:
-
-                    %s
-                    """.formatted(code);
 
             String requestJson = mapper.writeValueAsString(
                     new OllamaRequest(model, prompt, false)
@@ -73,10 +65,116 @@ public class GeminiService {
             return result.trim();
 
         } catch (Exception e) {
+        	e.printStackTrace();  // VERY IMPORTANT
 
-            return "AI analysis failed: " + e.getMessage();
-        }
+        	return "AI failed: " + e.toString();        }
     }
+
+    /* ================= FEATURES ================= */
+
+    // 1. General explanation
+    public String analyzeCode(String code) {
+
+        if (code == null || code.isBlank()) {
+            return "No code provided.";
+        }
+
+        String prompt = """
+        Explain this Java code.
+
+        Rules:
+        • Use bullet points
+        • Keep it simple
+        • Max 4 points
+
+        Code:
+        %s
+        """.formatted(code);
+
+        return callAI(prompt);
+    }
+
+    // 2. Step explanation (for debugger)
+    public String explainStep(String line, Object variables) {
+
+        String prompt = """
+        Explain this execution step.
+
+        Rules:
+        • Mention variable changes
+        • Keep it short
+        • Use bullet points
+
+        Line:
+        %s
+
+        Variables:
+        %s
+        """.formatted(line, variables);
+
+        return callAI(prompt);
+    }
+
+    // 3. Next line suggestion (Monaco)
+    public String suggestNextLine(String code) {
+
+        String prompt = """
+        Continue this Java code.
+
+        Rules:
+        • Return ONLY next line
+        • No explanation
+
+        Code:
+        %s
+        """.formatted(code);
+
+        return callAI(prompt);
+    }
+
+    // 4. Fix code
+    public String suggestFix(String code) {
+
+        String prompt = """
+        Find errors and fix this Java code.
+
+        Return:
+        • Issue
+        • Fix
+        • Corrected Code
+
+        Code:
+        %s
+        """.formatted(code);
+
+        return callAI(prompt);
+    }
+
+    // 5. Complexity analysis
+    public String analyzeComplexity(String code) {
+
+    	String prompt = """
+    			Analyze the Java code and return ONLY this format:
+
+    			Time Complexity: O(?)
+    			Space Complexity: O(?)
+
+    			Reason:
+    			• point 1
+    			• point 2
+    			• point 3
+
+    			Keep it SHORT.
+    			Do NOT explain in paragraphs.
+
+    			Code:
+    			%s
+    			""".formatted(code);
+
+        return callAI(prompt);
+    }
+
+    /* ================= REQUEST MODEL ================= */
 
     record OllamaRequest(
             String model,
